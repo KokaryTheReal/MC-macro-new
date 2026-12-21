@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 /** Eingabesimulation. Wird ausschließlich auf dem Client-Thread aufgerufen. */
 final class MinecraftActions implements MacroSequence.Actions {
     private final MacroConfig config;
-    private long clickNanos;
+    private long swapNanos;
     long tick;
 
     MinecraftActions(MacroConfig config) {
@@ -38,27 +38,27 @@ final class MinecraftActions implements MacroSequence.Actions {
         press(config.lastKey);
     }
 
-    /** Direkt aufgerufen statt über die Klick-Warteschlange: nur so steht der Klick sicher VOR dem Slotwechsel. */
+    /** Direkt aufgerufen, also sicher nach dem Slotwechsel und im selben Tick. */
     @Override
     public void click() {
-        clickNanos = System.nanoTime();
+        long gap = (System.nanoTime() - swapNanos) / 1000;
         MinecraftInvoker mc = (MinecraftInvoker) Minecraft.getInstance();
         if (config.rightClick) mc.ticksync$startUseItem();
         else mc.ticksync$startAttack();
+        MacroConfig.LOG.info("Tick {}: Slot {} + Klick (Abstand {} µs)", tick, config.slot, gap);
     }
 
     /** Kurzes aktives Warten (max. 5 ms); Thread.sleep wäre unter Windows zu ungenau. */
     @Override
     public void pauseBetween() {
-        long end = clickNanos + config.delayMs * 1_000_000L;
+        long end = swapNanos + config.delayMs * 1_000_000L;
         while (System.nanoTime() < end) Thread.onSpinWait();
     }
 
     @Override
     public void selectTargetSlot() {
+        swapNanos = System.nanoTime();
         selectSlot(config.slot - 1);
-        MacroConfig.LOG.info("Tick {}: Klick + Slot {} (Abstand {} µs)",
-                tick, config.slot, (System.nanoTime() - clickNanos) / 1000);
     }
 
     private boolean press(String keyName) {

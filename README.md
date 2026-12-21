@@ -1,6 +1,6 @@
 # TickSync Macro (Fabric) – Minecraft 1.21.11 und 26.3
 
-Ablauf: `Taste 4 → nächster Client-Tick → Linksklick → Slot 6 → Taste 4`
+Ablauf: `Taste 4 → nächster Client-Tick → Slot 6 → Linksklick → Taste 4`
 
 ## Stand
 - Quellcode und Gradle-Projekt sind vollständig.
@@ -44,13 +44,11 @@ das Makro immer ab. Als Trigger eine sonst unbenutzte Taste wählen.
 | Zeitpunkt | Aktion |
 |---|---|
 | Tastendruck (sofort) | Slot 4 wählen |
-| nächster `START_CLIENT_TICK` | Klick, ca. 1 ms warten, Slot 6 – ein einziger Methodenaufruf |
+| nächster `START_CLIENT_TICK` | Slot 6, ca. 1 ms warten, Klick – ein einziger Methodenaufruf |
 | 1 Tick später (Standard) | Slot 4 wählen |
 
-- **Warum nicht einfach Tasten simulieren?** Vanilla verarbeitet in `handleKeybinds()` zuerst die
-  Hotbar-Tasten und dann den Angriff. Der Slot würde also *vor* dem Klick wechseln. Die Mod ruft
-  deshalb `startAttack()` direkt auf.
-- Folge: **Der Treffer zählt mit dem Item aus Slot 4**, nicht mit dem aus Slot 6.
+- **Reihenfolge:** Vanilla verarbeitet in einem Tick zuerst die Hotbar-Tasten, dann den Angriff.
+  Die Mod macht es genauso: erst Slot 6, dann Klick. Der Lunge-Speer gehört also in Slot 6.
 - Garantiert ist derselbe *Client*-Tick. Der Server bekommt die Pakete in dieser Reihenfolge,
   kann sie bei Netzwerkschwankungen aber in verschiedenen Server-Ticks verarbeiten.
 - Der 1-ms-Abstand hat serverseitig praktisch keine Wirkung; `0` ist ebenso gültig.
@@ -68,8 +66,8 @@ Ohne GG geht es auch: `K` → *Trigger-Key* → Seitentaste direkt drücken (Mau
 
 ## Im Spiel prüfen
 1. Einzelspielerwelt, Items in Slot 4 und 6, auf einen Mob zielen, `R` drücken.
-2. In `logs/latest.log` erscheint je Auslösung: `Tick N: Klick + Slot 6 (Abstand … µs)`.
-3. Prüfen: genau ein Schlag (mit Slot 4), danach kurz Slot 6, dann wieder Slot 4.
+2. In `logs/latest.log` erscheint je Auslösung: `Tick N: Slot 6 + Klick (Abstand … µs)`.
+3. Prüfen: kurz Slot 6, genau ein Stoß mit Lunge, dann wieder Slot 4.
 
 ## Serverregeln
 Viele Server (z. B. Hypixel) verbieten Makros, die mit einem Druck mehrere Aktionen ausführen;

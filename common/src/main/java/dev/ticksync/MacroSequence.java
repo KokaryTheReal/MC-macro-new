@@ -61,10 +61,11 @@ public final class MacroSequence {
             cancel();
             return;
         }
-        // Phase 2: Klick und Slotwechsel im selben Methodenaufruf = selber Client-Tick.
-        actions.click();
-        actions.pauseBetween();
+        // Phase 2: Slotwechsel und Klick im selben Methodenaufruf = selber Client-Tick.
+        // Erst wechseln, dann klicken: so verarbeitet es auch Vanilla (nötig für den Lunge-Swap).
         actions.selectTargetSlot();
+        actions.pauseBetween();
+        actions.click();
         // Phase 3
         wait = lastDelayTicks.getAsInt();
         if (wait <= 0) finish();

@@ -33,20 +33,20 @@ public class SequenceTest {
         s.trigger();
         s.trigger(); // zweiter Druck wird ignoriert
         run(f, s, 5);
-        expect("Standardablauf", f, "0:first", "1:click", "1:slot", "2:last");
+        expect("Standardablauf", f, "0:first", "1:slot", "1:click", "2:last");
 
         f = new Fake();
         s = new MacroSequence(f, () -> 0);
         s.trigger();
         run(f, s, 3);
-        expect("Letzte Taste im selben Tick", f, "0:first", "1:click", "1:slot", "1:last");
+        expect("Letzte Taste im selben Tick", f, "0:first", "1:slot", "1:click", "1:last");
 
         f = new Fake();
         f.instant = false;
         s = new MacroSequence(f, () -> 1);
         s.trigger();
         run(f, s, 5);
-        expect("Erste Taste ist keine Hotbar-Taste", f, "0:first", "2:click", "2:slot", "3:last");
+        expect("Erste Taste ist keine Hotbar-Taste", f, "0:first", "2:slot", "2:click", "3:last");
 
         f = new Fake();
         s = new MacroSequence(f, () -> 1);
