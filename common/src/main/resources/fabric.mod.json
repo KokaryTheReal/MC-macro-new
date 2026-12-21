@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "ticksync",
+  "version": "${version}",
+  "name": "TickSync Macro",
+  "description": "Tick-synchronisierte Eingabesequenz: Taste, Klick + Slotwechsel im selben Tick, Taste.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.ticksync.TickSyncMod"] },
+  "mixins": ["ticksync.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}
