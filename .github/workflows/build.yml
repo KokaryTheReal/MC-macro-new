@@ -1,0 +1,21 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.11', '26.3']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: bash tests/run-tests.sh
+      - run: bash ./gradlew -p versions/${{ matrix.mc }} build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ticksync-macro-${{ matrix.mc }}
+          path: versions/${{ matrix.mc }}/build/libs/*.jar
